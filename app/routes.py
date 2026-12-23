@@ -87,8 +87,7 @@ async def index(request: Request):
         lessons_by_section[section_id] = sorted(lessons_by_section[section_id], key=lambda x: x['number'])
 
     # Рендерим шаблон.
-    return templates.TemplateResponse('index.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'index.html', {
         'sections': sections,
         'lessons_by_section': lessons_by_section,
     })
@@ -98,21 +97,20 @@ async def index(request: Request):
 async def section_page(request: Request, section_descriptor: str):
     parsed = parse_descriptor(section_descriptor)
     if not parsed:
-        return templates.TemplateResponse('404.html', {'request': request}, status_code=404)
+        return templates.TemplateResponse(request, '404.html', status_code=404)
 
     section_number, section_slug = parsed
     # Ищем раздел.
     section = get_section_by_number_slug(section_number, section_slug)
     if not section:
-        return templates.TemplateResponse('404.html', {'request': request}, status_code=404)
+        return templates.TemplateResponse(request, '404.html', status_code=404)
 
     # Загружаем уроки раздела.
     lessons = [l for l in get_lessons() if l.get('section_id') == section['id'] and l.get('status') == 'published']
     lessons = sorted(lessons, key=lambda x: x['number'])
 
     # Рендерим страницу раздела.
-    return templates.TemplateResponse('section.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'section.html', {
         'section': section,
         'lessons': lessons,
     })
@@ -123,17 +121,17 @@ async def lesson_page(request: Request, section_descriptor: str, lesson_descript
     section_parsed = parse_descriptor(section_descriptor)
     lesson_parsed = parse_descriptor(lesson_descriptor)
     if not section_parsed or not lesson_parsed:
-        return templates.TemplateResponse('404.html', {'request': request}, status_code=404)
+        return templates.TemplateResponse(request, '404.html', status_code=404)
     section_number, section_slug = section_parsed
     lesson_number, lesson_slug = lesson_parsed
     section = get_section_by_number_slug(section_number, section_slug)
     if not section:
-        return templates.TemplateResponse('404.html', {'request': request}, status_code=404)
+        return templates.TemplateResponse(request, '404.html', status_code=404)
 
     # Ищем урок.
     lesson = get_lesson_by_section(section_number, section['id'], lesson_slug, lesson_number)
     if not lesson or lesson.get('status') != 'published':
-        return templates.TemplateResponse('404.html', {'request': request}, status_code=404)
+        return templates.TemplateResponse(request, '404.html', status_code=404)
 
     # Загружаем список уроков для навигации.
     lessons = [l for l in get_lessons() if l.get('section_id') == section['id'] and l.get('status') == 'published']
@@ -145,8 +143,7 @@ async def lesson_page(request: Request, section_descriptor: str, lesson_descript
     next_lesson = lessons[current_index + 1] if current_index is not None and current_index < len(lessons) - 1 else None
 
     # Рендерим страницу урока.
-    return templates.TemplateResponse('lesson.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'lesson.html', {
         'section': section,
         'lesson': lesson,
         'prev_lesson': prev_lesson,
@@ -164,8 +161,7 @@ async def admin_page(request: Request):
         return RedirectResponse('/bod/dashboard', status_code=302)
 
     # Иначе — показываем форму логина.
-    return templates.TemplateResponse('admin_login.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'admin_login.html', {
         'csrf_token': csrf_token,
     })
 
@@ -186,8 +182,7 @@ async def admin_dashboard(request: Request):
     for section_id in lessons_by_section:
         lessons_by_section[section_id] = sorted(lessons_by_section[section_id], key=lambda x: x['number'])
 
-    return templates.TemplateResponse('admin.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'admin.html', {
         'csrf_token': csrf_token,
         'sections': sections,
         'lessons_by_section': lessons_by_section,
@@ -198,8 +193,7 @@ async def admin_dashboard(request: Request):
 async def admin_section_create_page(request: Request):
     if not request.session.get('is_admin'):
         return RedirectResponse('/bod', status_code=302)
-    return templates.TemplateResponse('admin_section.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'admin_section.html', {
         'csrf_token': ensure_csrf_token(request),
         'section': None,
         'error': None,
@@ -213,8 +207,7 @@ async def admin_section_create(request: Request):
     form = await request.form()
     csrf_token = form.get('csrf_token', '')
     if csrf_token != request.session.get('csrf_token'):
-        return templates.TemplateResponse('admin_section.html', {
-            'request': request,
+        return templates.TemplateResponse(request, 'admin_section.html', {
             'csrf_token': ensure_csrf_token(request),
             'section': None,
             'error': 'Неверный CSRF-токен.',
@@ -232,8 +225,7 @@ async def admin_section_create(request: Request):
         return RedirectResponse('/bod/dashboard', status_code=302)
     except Exception as exc:
         error = exc.detail if isinstance(exc, HTTPException) else str(exc)
-        return templates.TemplateResponse('admin_section.html', {
-            'request': request,
+        return templates.TemplateResponse(request, 'admin_section.html', {
             'csrf_token': ensure_csrf_token(request),
             'section': {'number': form.get('number', ''), 'title': title, 'slug': slug},
             'error': error,
@@ -249,8 +241,7 @@ async def admin_section_edit_page(request: Request, section_id: str):
     if not section:
         return RedirectResponse('/bod/dashboard', status_code=302)
 
-    return templates.TemplateResponse('admin_section.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'admin_section.html', {
         'csrf_token': ensure_csrf_token(request),
         'section': section,
         'error': None,
@@ -268,8 +259,7 @@ async def admin_section_edit(request: Request, section_id: str):
     form = await request.form()
     csrf_token = form.get('csrf_token', '')
     if csrf_token != request.session.get('csrf_token'):
-        return templates.TemplateResponse('admin_section.html', {
-            'request': request,
+        return templates.TemplateResponse(request, 'admin_section.html', {
             'csrf_token': ensure_csrf_token(request),
             'section': section,
             'error': 'Неверный CSRF-токен.',
@@ -287,8 +277,7 @@ async def admin_section_edit(request: Request, section_id: str):
         return RedirectResponse('/bod/dashboard', status_code=302)
     except Exception as exc:
         error = exc.detail if isinstance(exc, HTTPException) else str(exc)
-        return templates.TemplateResponse('admin_section.html', {
-            'request': request,
+        return templates.TemplateResponse(request, 'admin_section.html', {
             'csrf_token': ensure_csrf_token(request),
             'section': {'id': section_id, 'number': form.get('number', ''), 'title': title, 'slug': slug},
             'error': error,
@@ -314,8 +303,7 @@ async def admin_lesson_create_page(request: Request, section_id: str | None = No
 
     sections = get_sections()
     initial_data = {'theory_html': '', 'tasks': [], 'tests': []}
-    return templates.TemplateResponse('admin_lesson.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'admin_lesson.html', {
         'csrf_token': ensure_csrf_token(request),
         'lesson': None,
         'sections': sections,
@@ -388,8 +376,7 @@ async def admin_lesson_create(request: Request):
             'tasks': json.loads(form.get('tasks_json') or '[]'),
             'tests': normalize_tests(json.loads(form.get('tests_json') or '[]')),
         }
-        return templates.TemplateResponse('admin_lesson.html', {
-            'request': request,
+        return templates.TemplateResponse(request, 'admin_lesson.html', {
             'csrf_token': ensure_csrf_token(request),
             'lesson': None,
             'sections': sections,
@@ -416,8 +403,7 @@ async def admin_lesson_edit_page(request: Request, lesson_id: str):
         'tests': content.get('tests') or [],
     }
 
-    return templates.TemplateResponse('admin_lesson.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'admin_lesson.html', {
         'csrf_token': ensure_csrf_token(request),
         'lesson': lesson,
         'sections': sections,
@@ -494,8 +480,7 @@ async def admin_lesson_edit(request: Request, lesson_id: str):
             'tasks': json.loads(form.get('tasks_json') or '[]'),
             'tests': normalize_tests(json.loads(form.get('tests_json') or '[]')),
         }
-        return templates.TemplateResponse('admin_lesson.html', {
-            'request': request,
+        return templates.TemplateResponse(request, 'admin_lesson.html', {
             'csrf_token': ensure_csrf_token(request),
             'lesson': lesson,
             'sections': sections,
@@ -521,8 +506,7 @@ async def admin_lesson_delete(request: Request, lesson_id: str, csrf_token: str 
 async def admin_login(request: Request, login: str = Form(...), password: str = Form(...), csrf_token: str = Form(...)):
     # Проверяем CSRF.
     if csrf_token != request.session.get('csrf_token'):
-        return templates.TemplateResponse('admin_login.html', {
-            'request': request,
+        return templates.TemplateResponse(request, 'admin_login.html', {
             'csrf_token': ensure_csrf_token(request),
             'error': 'Неверный CSRF-токен.'
         }, status_code=403)
@@ -533,8 +517,7 @@ async def admin_login(request: Request, login: str = Form(...), password: str = 
         return RedirectResponse('/bod/dashboard', status_code=302)
 
     # Если ошибка — возвращаем страницу с сообщением.
-    return templates.TemplateResponse('admin_login.html', {
-        'request': request,
+    return templates.TemplateResponse(request, 'admin_login.html', {
         'csrf_token': ensure_csrf_token(request),
         'error': 'Неверный логин или пароль.'
     }, status_code=401)

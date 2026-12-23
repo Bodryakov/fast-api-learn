@@ -51,4 +51,4 @@ app.mount('/static', StaticFiles(directory='static'), name='static')
 @app.exception_handler(404)
 async def not_found_handler(request: Request, exc):
     # Рендерим шаблон 404.
-    return templates.TemplateResponse('404.html', {'request': request}, status_code=404)
+    return templates.TemplateResponse(request, '404.html', status_code=404)
