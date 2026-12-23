@@ -152,6 +152,11 @@ a:hover {
     margin-bottom: 16px;
 }
 
+.lesson-theory {
+    font-size: 1.2rem;
+    line-height: 1.6;
+}
+
 .lesson-theory img,
 .task-text img {
     max-width: 100%;
@@ -181,6 +186,7 @@ a:hover {
 .test-question-text {
     flex: 1;
     font-weight: 500;
+    font-size: 1.1em;
 }
 
 .test-options {
@@ -195,6 +201,7 @@ a:hover {
     border-radius: 10px;
     cursor: pointer;
     text-align: left;
+    font-size: 1.2em;
 }
 
 .test-option.correct {
@@ -215,6 +222,32 @@ a:hover {
 .test-option.wrong::after {
     content: ' ✗';
     color: var(--danger);
+}
+
+/* Tasks */
+.tasks-list {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+}
+
+.task-item {
+    padding: 16px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--bg-2) 15%, var(--surface));
+}
+
+.task-item h3 {
+    margin: 0 0 12px 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.task-text {
+    font-size: 1.1rem;
+    line-height: 1.6;
 }
 
 .lesson-nav .nav-grid {
@@ -665,35 +698,51 @@ pre {
 
 /* Базовые стили для мобильных устройств (от 320px)
    Всё, что ниже 600px, описывается здесь без медиа-запроса */
-.lesson-theory pre code,
 .task-text pre code,
 .editor pre code,
 pre code {
-    font-size: 150%;
-    line-height: 1.1;
+    font-size: 135%;
+    line-height: 1.2;
+}
+
+.lesson-theory pre code {
+    font-size: 122.7%;
+    line-height: 1.2;
 }
 
 .editor .ProseMirror code,
-.lesson-theory code,
 .task-text code {
-    font-size: 150%;
-    line-height: 1.1;
+    font-size: 135%;
+    line-height: 1.2;
 }
 
-.lesson-theory pre[class*="language-"],
+.lesson-theory code {
+    font-size: 122.7%;
+    line-height: 1.2;
+}
+
 .task-text pre[class*="language-"],
 .editor pre[class*="language-"],
 pre[class*="language-"] {
-    font-size: 150%;
-    line-height: 1.1;
+    font-size: 135%;
+    line-height: 1.2;
 }
 
-.lesson-theory code[class*="language-"],
+.lesson-theory pre[class*="language-"] {
+    font-size: 122.7%;
+    line-height: 1.2;
+}
+
 .task-text code[class*="language-"],
 .editor code[class*="language-"],
 code[class*="language-"] {
-    font-size: 150%;
-    line-height: 1.1;
+    font-size: 135%;
+    line-height: 1.2;
+}
+
+.lesson-theory code[class*="language-"] {
+    font-size: 122.7%;
+    line-height: 1.2;
 }
 
 /* Малые устройства (например, крупные смартфоны или маленькие планшеты) */
@@ -722,6 +771,28 @@ code[class*="language-"] {
 @media (width >=1600px) {
     .page {
         max-width: 1400px;
+    }
+
+    .lesson-block.tests {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        align-items: start;
+    }
+
+    .lesson-block.tests h2 {
+        grid-column: 1 / -1;
+        margin-top: 0;
+    }
+
+    .lesson-block.tests .test-question {
+        margin-bottom: 0;
+    }
+
+    .tasks-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        align-items: start;
     }
 }
 
